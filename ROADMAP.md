@@ -22,7 +22,7 @@ to the averaging step. They are kept as named, editable presets:
 | preset | distance filter | time window | used for |
 |---|---|---|---|
 | `leo` | 27.5 km | ±30 min | default for every low-earth-orbit sensor (MODIS, PACE, VIIRS, others) |
-| `geo` | 20 km | ±20 min | any comparison with a geostationary sensor (ABI, Himawari, FCI), including GEO vs LEO |
+| `geo` | 20 km | ±15 min | any comparison with a geostationary sensor (ABI, Himawari, FCI), including GEO vs LEO |
 
 - A GEO product has only the `geo` setting.
 - A LEO product used in a GEO comparison needs a **separate run** with `geo`, written as its own
