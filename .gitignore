@@ -1,0 +1,7 @@
+collocate
+__pycache__/
+*.pyc
+*.tmp
+jobs/*.out
+tests/out_*/
+plans/

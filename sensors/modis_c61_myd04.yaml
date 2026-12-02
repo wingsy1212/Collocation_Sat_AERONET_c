@@ -1,0 +1,160 @@
+# MODIS Aqua Collection 6.1 L2 aerosol (MYD04_L2, 10 km), HDF4, flat (no groups).
+# Output names follow the old MODIS collocation files exactly
+# (Collocated_data/headers/modis_land_2018.txt, modis_ocean_2018.txt), and each surface's .avg is
+# written in that layout (average: layout).  HDF4 has no wavelength coordinates, so band
+# columns are named with columns: [...].  raw: true keeps stored values (QA bit-flag bytes,
+# averaged as numbers like the old code).
+
+sensor: MYD04_C61
+
+files:
+  root: /umbc/rs/pi_zzbatmos/common/Data/MYD04_L2
+  day_glob: "{year}/MYD04_L2.A{year}{jday}.*.hdf"
+  time_regex: 'MYD04_L2\.A(\d{7}\.\d{4})\.'
+  time_format: '%Y%j.%H%M'
+
+gap_minutes: 30
+max_deg: 0.30
+
+average:
+  max_km: 27.5
+  circular: [SOL_AZM, SEN_AZM]
+  mode: [L_S_FLAG, L_O_QA, Aerosol_Type_Land, Deep_Blue_Aerosol_Optical_Depth_550_Land_QA_Flag,
+         Deep_Blue_Algorithm_Flag_Land, AOD_550_Dark_Target_Deep_Blue_Combined_QA_Flag,
+         AOD_550_Dark_Target_Deep_Blue_Combined_Algorithm_Flag]
+  site_names: /umbc/rs/pi_zzbatmos/common/Data/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt
+
+lat: Latitude
+lon: Longitude
+
+common: &common
+  - {path: Solar_Zenith,      name: SOL_ZEN}
+  - {path: Solar_Azimuth,     name: SOL_AZM}
+  - {path: Sensor_Zenith,     name: SEN_ZEN}
+  - {path: Sensor_Azimuth,    name: SEN_AZM}
+  - {path: Scattering_Angle,  name: SCAT_ANG}
+  - {path: Land_sea_Flag,     name: L_S_FLAG}
+  - {path: Land_Ocean_Quality_Flag, name: L_O_QA}     # MODIS: 3 = best
+  - {path: Average_Cloud_Pixel_Distance_Land_Ocean, name: Average_Cloud_Pixel_Distance_Land_Ocean}
+
+surfaces:
+  land:
+    surface: {path: Land_sea_Flag, value: 1}
+    ref: {path: Corrected_Optical_Depth_Land, band: 1}      # DT land AOD 550
+    valid_min: -3
+    count: site
+    average:
+      qa_codes: [3]
+      ls_codes: [1]
+      layout: /umbc/rs/pi_zzbatmos/common/Data/Collocated_data/headers/modis_land_2018.txt
+    vars:
+      - *common
+      - {path: Aerosol_Type_Land,              name: Aerosol_Type_Land}
+      - {path: Fitting_Error_Land,             name: Fitting_Error_Land}
+      - {path: Corrected_Optical_Depth_Land,   name: Corrected_Optical_Depth_Land,      # 470 550 660
+         columns: [Corrected_Optical_Depth_Land1, Corrected_Optical_Depth_Land2, Corrected_Optical_Depth_Land3]}
+      - {path: Corrected_Optical_Depth_Land_wav2p1, name: Corrected_Optical_Depth_Land_wav2p1}
+      - {path: Optical_Depth_Ratio_Small_Land, name: Optical_Depth_Ratio_Small_Land}
+      - {path: Number_Pixels_Used_Land,        name: Number_Pixels_Used_Land,
+         columns: [Number_Pixels_Used_Land1, Number_Pixels_Used_Land2, Number_Pixels_Used_Land3,
+                   Number_Pixels_Used_Land4, Number_Pixels_Used_Land5, Number_Pixels_Used_Land6,
+                   Number_Pixels_Used_Land7, Number_Pixels_Used_Land8, Number_Pixels_Used_Land9,
+                   Number_Pixels_Used_Land10]}
+      - {path: Mean_Reflectance_Land,          name: Mean_Reflectance_Land,
+         columns: [Mean_Reflectance_Land1, Mean_Reflectance_Land2, Mean_Reflectance_Land3,
+                   Mean_Reflectance_Land4, Mean_Reflectance_Land5, Mean_Reflectance_Land6,
+                   Mean_Reflectance_Land7, Mean_Reflectance_Land8, Mean_Reflectance_Land9,
+                   Mean_Reflectance_Land10]}
+      - {path: STD_Reflectance_Land,           name: STD_Reflectance_Land,
+         columns: [STD_Reflectance_Land, STD_Reflectance_Land2, STD_Reflectance_Land3,
+                   STD_Reflectance_Land4, STD_Reflectance_Land5, STD_Reflectance_Land6,
+                   STD_Reflectance_Land7, STD_Reflectance_Land8, STD_Reflectance_Land9,
+                   STD_Reflectance_Land10]}
+      - {path: Aerosol_Cloud_Fraction_Land,    name: Aerosol_Cloud_Fraction_Land}
+      - {path: Quality_Assurance_Land,         name: Quality_Assurance_Land, raw: true,  # bit-flag bytes
+         columns: [Quality_Assurance_Land1, Quality_Assurance_Land2, Quality_Assurance_Land3,
+                   Quality_Assurance_Land4, Quality_Assurance_Land5, Quality_Assurance_Land6]}
+      - {path: Deep_Blue_Aerosol_Optical_Depth_550_Land, name: Deep_Blue_Aerosol_Optical_Depth_550_Land}
+      - {path: Deep_Blue_Spectral_Aerosol_Optical_Depth_Land, name: Deep_Blue_Spectral_Aerosol_Optical_Depth_Land,
+         columns: [Deep_Blue_Spectral_Aerosol_Optical_Depth_Land1, Deep_Blue_Spectral_Aerosol_Optical_Depth_Land2,
+                   Deep_Blue_Spectral_Aerosol_Optical_Depth_Land3]}                    # 412 470 660
+      - {path: Deep_Blue_Spectral_Surface_Reflectance_Land, name: Deep_Blue_Spectral_Surface_Reflectance_Land,
+         columns: [Deep_Blue_Spectral_Surface_Reflectance_Land1, Deep_Blue_Spectral_Surface_Reflectance_Land2,
+                   Deep_Blue_Spectral_Surface_Reflectance_Land3]}
+      - {path: Deep_Blue_Spectral_TOA_Reflectance_Land, name: Deep_Blue_Spectral_TOA_Reflectance_Land,
+         columns: [Deep_Blue_Spectral_TOA_Reflectance_Land, Deep_Blue_Spectral_TOA_Reflectance_Land2,
+                   Deep_Blue_Spectral_TOA_Reflectance_Land3]}
+      - {path: Deep_Blue_Number_Pixels_Used_550_Land, name: Deep_Blue_Number_Pixels_Used_550_Land}
+      - {path: Deep_Blue_Cloud_Fraction_Land,  name: Deep_Blue_Cloud_Fraction_Land}
+      - {path: Deep_Blue_Aerosol_Optical_Depth_550_Land_QA_Flag, name: Deep_Blue_Aerosol_Optical_Depth_550_Land_QA_Flag}
+      - {path: Deep_Blue_Algorithm_Flag_Land,  name: Deep_Blue_Algorithm_Flag_Land}
+      - {path: AOD_550_Dark_Target_Deep_Blue_Combined, name: AOD_550_Dark_Target_Deep_Blue_Combined}
+      - {path: AOD_550_Dark_Target_Deep_Blue_Combined_QA_Flag, name: AOD_550_Dark_Target_Deep_Blue_Combined_QA_Flag}
+      - {path: AOD_550_Dark_Target_Deep_Blue_Combined_Algorithm_Flag, name: AOD_550_Dark_Target_Deep_Blue_Combined_Algorithm_Flag}
+      - {path: Topographic_Altitude_Land,      name: Topographic_Altitude_Land}
+      # not in the old layout (kept in .avgfull)
+      - {path: Surface_Reflectance_Land,       name: Surface_Reflectance_Land, labels: [470, 660, 2130]}
+  ocean:
+    surface: {path: Land_sea_Flag, value: 0}
+    ref: {path: Effective_Optical_Depth_Average_Ocean, band: 1}   # DT ocean AOD 550
+    valid_min: 0
+    count: site
+    average:
+      qa_codes: [1, 2, 3]
+      ls_codes: [0]
+      layout: /umbc/rs/pi_zzbatmos/common/Data/Collocated_data/headers/modis_ocean_2018.txt
+    vars:
+      - *common
+      - {path: Solution_Index_Ocean_Small,     name: Solution_Index_Ocean_Small,
+         columns: [Solution_Index_Ocean_Small1, Solution_Index_Ocean_Small2]}
+      - {path: Solution_Index_Ocean_Large,     name: Solution_Index_Ocean_Large,
+         columns: [Solution_Index_Ocean_Large1, Solution_Index_Ocean_Large2]}
+      - {path: Effective_Optical_Depth_Best_Ocean, name: Effective_Optical_Depth_Best_Ocean,   # 470..2130
+         columns: [Effective_Optical_Depth_Best_Ocean, Effective_Optical_Depth_Best_Ocean2,
+                   Effective_Optical_Depth_Best_Ocean3, Effective_Optical_Depth_Best_Ocean4,
+                   Effective_Optical_Depth_Best_Ocean5, Effective_Optical_Depth_Best_Ocean6,
+                   Effective_Optical_Depth_Best_Ocean7]}
+      - {path: Effective_Optical_Depth_Average_Ocean, name: Effective_Optical_Depth_Average_Ocean,
+         columns: [Effective_Optical_Depth_Average_Ocean, Effective_Optical_Depth_Average_Ocean2,
+                   Effective_Optical_Depth_Average_Ocean3, Effective_Optical_Depth_Average_Ocean4,
+                   Effective_Optical_Depth_Average_Ocean5, Effective_Optical_Depth_Average_Ocean6,
+                   Effective_Optical_Depth_Average_Ocean7]}
+      - {path: Optical_Depth_Small_Best_Ocean, name: Optical_Depth_Small_Best_Ocean,
+         columns: [Optical_Depth_Small_Best_Ocean, Optical_Depth_Small_Best_Ocean2,
+                   Optical_Depth_Small_Best_Ocean3, Optical_Depth_Small_Best_Ocean4,
+                   Optical_Depth_Small_Best_Ocean5, Optical_Depth_Small_Best_Ocean6,
+                   Optical_Depth_Small_Best_Ocean7]}
+      - {path: Optical_Depth_Large_Best_Ocean, name: Optical_Depth_Large_Best_Ocean,
+         columns: [Optical_Depth_Large_Best_Ocean, Optical_Depth_Large_Best_Ocean2,
+                   Optical_Depth_Large_Best_Ocean3, Optical_Depth_Large_Best_Ocean4,
+                   Optical_Depth_Large_Best_Ocean5, Optical_Depth_Large_Best_Ocean6,
+                   Optical_Depth_Large_Best_Ocean7]}
+      - {path: Aerosol_Cloud_Fraction_Ocean,   name: Aerosol_Cloud_Fraction_Ocean}
+      - {path: Effective_Radius_Ocean,         name: Effective_Radius_Ocean,
+         columns: [Effective_Radius_Ocean1, Effective_Radius_Ocean2]}
+      - {path: Least_Squares_Error_Ocean,      name: Least_Squares_Error_Ocean,
+         columns: [Least_Squares_Error_Ocean1, Least_Squares_Error_Ocean2]}
+      - {path: Optical_Depth_Ratio_Small_Ocean_0.55micron, name: Optical_Depth_Ratio_Small_Ocean_0p55micron}
+      - {path: Optical_Depth_by_models_ocean,  name: Optical_Depth_by_models_ocean,
+         columns: [Optical_Depth_by_models_ocean, Optical_Depth_by_models_ocean2, Optical_Depth_by_models_ocean3,
+                   Optical_Depth_by_models_ocean4, Optical_Depth_by_models_ocean5, Optical_Depth_by_models_ocean6,
+                   Optical_Depth_by_models_ocean7, Optical_Depth_by_models_ocean8, Optical_Depth_by_models_ocean9]}
+      - {path: Number_Pixels_Used_Ocean,       name: Number_Pixels_Used_Ocean,
+         columns: [Number_Pixels_Used_Ocean, Number_Pixels_Used_Ocean2, Number_Pixels_Used_Ocean3,
+                   Number_Pixels_Used_Ocean4, Number_Pixels_Used_Ocean5, Number_Pixels_Used_Ocean6,
+                   Number_Pixels_Used_Ocean7, Number_Pixels_Used_Ocean8, Number_Pixels_Used_Ocean9,
+                   Number_Pixels_Used_Ocean10]}
+      - {path: Mean_Reflectance_Ocean,         name: Mean_Reflectance_Ocean,
+         columns: [Mean_Reflectance_Ocean, Mean_Reflectance_Ocean2, Mean_Reflectance_Ocean3,
+                   Mean_Reflectance_Ocean4, Mean_Reflectance_Ocean5, Mean_Reflectance_Ocean6,
+                   Mean_Reflectance_Ocean7, Mean_Reflectance_Ocean8, Mean_Reflectance_Ocean9,
+                   Mean_Reflectance_Ocean10]}
+      - {path: STD_Reflectance_Ocean,          name: STD_Reflectance_Ocean,
+         columns: [STD_Reflectance_Ocean, STD_Reflectance_Ocean2, STD_Reflectance_Ocean3,
+                   STD_Reflectance_Ocean4, STD_Reflectance_Ocean5, STD_Reflectance_Ocean6,
+                   STD_Reflectance_Ocean7, STD_Reflectance_Ocean8, STD_Reflectance_Ocean9,
+                   STD_Reflectance_Ocean10]}
+      - {path: Quality_Assurance_Ocean,        name: QA_OCEAN, raw: true,          # bit-flag bytes
+         columns: [QA_OCEAN, QA_OCEAN2, QA_OCEAN3, QA_OCEAN4, QA_OCEAN5]}
+      - {path: Glint_Angle,                    name: GLINT_ANG}
+      - {path: Wind_Speed_Ncep_Ocean,          name: WIND_SPEED}

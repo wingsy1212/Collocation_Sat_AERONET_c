@@ -1,0 +1,14 @@
+# Monthly AERONET update on chip-cpu: 02:00 on the 1st of every month.
+# Install / show / remove (scrontab has no cluster option; SLURM_CONF selects chip-cpu):
+#   SLURM_CONF=/cm/shared/apps/slurm/var/etc/chip-cpu/slurm.conf scrontab jobs/aeronet_update.scrontab
+#   SLURM_CONF=/cm/shared/apps/slurm/var/etc/chip-cpu/slurm.conf scrontab -l
+#   SLURM_CONF=/cm/shared/apps/slurm/var/etc/chip-cpu/slurm.conf scrontab -r
+#SCRON --job-name=aeronet_update
+#SCRON --account=pi_zzbatmos
+#SCRON --partition=2021
+#SCRON --qos=medium
+#SCRON --cpus-per-task=16
+#SCRON --mem=64G
+#SCRON --time=20:00:00
+#SCRON --output=/umbc/rs/pi_zzbatmos/users/yshi2/Collocation_C_code/collocation/jobs/slurm-aeronet_update-%j.out
+0 2 1 * * /bin/bash /umbc/rs/pi_zzbatmos/users/yshi2/Collocation_C_code/collocation/jobs/aeronet_update.slurm

@@ -1,0 +1,78 @@
+# VIIRS SNPP Deep Blue L2 (AERDB_L2_VIIRS_SNPP, collection 2.0) - flat netCDF, no groups.
+# Variable lists and output names follow viirs_collocation_new2024/get_varids.py, and each
+# surface's .avg is written in the old DB VIIRS layout (headers/special_headers/colheader_*_2024_DBVIIRS.txt).
+
+sensor: AERDB_VIIRS_SNPP
+
+files:
+  root: /tis/modaps/allData/5200/AERDB_L2_VIIRS_SNPP
+  day_glob: "{year}/{jday}/AERDB_L2_VIIRS_SNPP.A{year}{jday}.*.nc"
+  time_regex: 'AERDB_L2_VIIRS_SNPP\.A(\d{7}\.\d{4})\.'
+  time_format: '%Y%j.%H%M'
+
+gap_minutes: 15
+max_deg: 0.30
+
+# Average step (average.py); qa_codes per surface below.  MODIS/VIIRS QA: 3 = best.
+average:
+  max_km: 27.5
+  circular: [RELATIVE_AZM]
+  mode: [L_O_QA, Algorithm_Flag_Land, Algorithm_Flag_Ocean, Aerosol_Type_Land, Aerosol_Type_Ocean]
+  site_names: /umbc/rs/pi_zzbatmos/common/Data/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt
+
+lat: Latitude
+lon: Longitude
+
+surfaces:
+  land:
+    ref: {path: Aerosol_Optical_Thickness_550_Land}
+    valid_min: -3
+    count: {pixel: Number_Valid_Pixels}
+    vars:
+      - {path: Solar_Zenith_Angle,     name: SOL_ZEN}
+      - {path: Relative_Azimuth_Angle, name: RELATIVE_AZM}
+      - {path: Viewing_Zenith_Angle,   name: SEN_ZEN}
+      - {path: Scattering_Angle,       name: SCAT_ANG}
+      - {path: Aerosol_Type_Land,      name: Aerosol_Type_Land}
+      - {path: Algorithm_Flag_Land,    name: Algorithm_Flag_Land}
+      - {path: Aerosol_Optical_Thickness_QA_Flag_Land, name: L_O_QA}
+      - {path: Aerosol_Optical_Thickness_550_Land_Ocean, name: Aerosol_Optical_Thickness_550_Land_Ocean}
+      - {path: Aerosol_Optical_Thickness_550_Land_Best_Estimate, name: Aerosol_Optical_Thickness_550_Land_Best_Estimate}
+      - {path: Spectral_Aerosol_Optical_Thickness_Land, name: Corrected_Optical_Depth_Land,   # 3 bands
+         columns: [Corrected_Optical_Depth_Land1, Corrected_Optical_Depth_Land2, Corrected_Optical_Depth_Land3]}
+      - {path: Aerosol_Optical_Thickness_550_STDV_Land, name: Aerosol_Optical_Thickness_550_STDV_Land}
+      - {path: Unsuitable_Pixel_Fraction_Land_Ocean, name: Unsuitable_Pixel_Fraction_Land_Ocean}
+      - {path: Number_Of_Pixels_Used_Land, name: Number_Pixels_Used_Land}
+      - {path: Spectral_Surface_Reflectance, name: Surface_reflectance_Land,               # 3 bands
+         columns: [Surface_reflectance_Land1, Surface_reflectance_Land2, Surface_reflectance_Land3]}
+      - {path: Cell_Average_Elevation_Land, name: Topographic_Altitude_Land}
+    average:
+      qa_codes: [3]
+      layout: /umbc/rs/pi_zzbatmos/common/Data/Collocated_data/headers/special_headers/colheader_land_2024_DBVIIRS.txt
+  ocean:
+    ref: {path: Aerosol_Optical_Thickness_550_Ocean}
+    valid_min: 0
+    count: {pixel: Number_Valid_Pixels}
+    vars:
+      - {path: Solar_Zenith_Angle,     name: SOL_ZEN}
+      - {path: Relative_Azimuth_Angle, name: RELATIVE_AZM}
+      - {path: Viewing_Zenith_Angle,   name: SEN_ZEN}
+      - {path: Scattering_Angle,       name: SCAT_ANG}
+      - {path: Aerosol_Type_Ocean,     name: Aerosol_Type_Ocean}
+      - {path: Algorithm_Flag_Ocean,   name: Algorithm_Flag_Ocean}
+      - {path: Aerosol_Optical_Thickness_QA_Flag_Ocean, name: L_O_QA}
+      - {path: Aerosol_Optical_Thickness_550_Ocean_Best_Estimate, name: Aerosol_Optical_Thickness_550_Ocean_Best_Estimate}
+      - {path: Spectral_Aerosol_Optical_Thickness_Ocean, name: Effective_Optical_Depth_Average_Ocean,  # 7 bands
+         columns: [Effective_Optical_Depth_Average_Ocean0, Effective_Optical_Depth_Average_Ocean1,
+                   Effective_Optical_Depth_Average_Ocean2, Effective_Optical_Depth_Average_Ocean3,
+                   Effective_Optical_Depth_Average_Ocean4, Effective_Optical_Depth_Average_Ocean5,
+                   Effective_Optical_Depth_Average_Ocean6]}
+      - {path: Aerosol_Optical_Thickness_550_STDV_Ocean, name: Aerosol_Optical_Thickness_550_STDV_Ocean}
+      - {path: Aerosol_Optical_Thickness_550_Land_Ocean, name: Aerosol_Optical_Thickness_550_Land_Ocean}
+      - {path: Unsuitable_Pixel_Fraction_Land_Ocean, name: Unsuitable_Pixel_Fraction_Land_Ocean}
+      - {path: Fine_Mode_Fraction_550_Ocean_Best_Estimate, name: Optical_Depth_Ratio_Small_Ocean_0p55micron}
+      - {path: Number_Of_Pixels_Used_Ocean, name: Number_Pixels_Used_Ocean}
+      - {path: Wind_Speed,             name: WIND_SPEED}
+    average:
+      qa_codes: [1, 2, 3]
+      layout: /umbc/rs/pi_zzbatmos/common/Data/Collocated_data/headers/special_headers/colheader_ocean_2024_DBVIIRS.txt
