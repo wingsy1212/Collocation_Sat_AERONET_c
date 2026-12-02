@@ -8,10 +8,12 @@
 # per-site averages are compared with average_databasev6.pl and recomputed by check_average.py.
 set -e
 cd "$(dirname "$0")/.."
-G=/umbc/rs/pi_zzbatmos/users/yshi2/PACE_UAA/uaa_oct2026/Output_test/default/2025/06/04/Pace_L2_Merged_2025155.1350.nc
+# PACE test granule and AERONET database: environment overrides for other servers
+G=${PACE_TEST_GRANULE:-/umbc/rs/pi_zzbatmos/users/yshi2/PACE_UAA/uaa_oct2026/Output_test/default/2025/06/04/Pace_L2_Merged_2025155.1350.nc}
+AER=${AERONET_TIMEBASED:-/umbc/rs/pi_zzbatmos/common/Data/AERONET/AOD20_timebased}
 
 make -s
-for ADIR in /umbc/rs/pi_zzbatmos/common/Data/AERONET/AOD20_timebased tests/aeronet_synthetic tests/aeronet_synthetic_split; do
+for ADIR in $AER tests/aeronet_synthetic tests/aeronet_synthetic_split; do
     OUT=tests/out_$(basename $ADIR)
     echo "== AERONET from $ADIR"
     python3 run_collocation.py run --sensor pace_oci_uaa --start 2025-155 --end 2025-155 \

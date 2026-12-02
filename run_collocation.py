@@ -44,7 +44,8 @@ import average as avg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLLOCATE = os.path.join(HERE, 'collocate')
-AERONET_DIR = '/umbc/rs/pi_zzbatmos/common/Data/AERONET/AOD20_timebased'
+# default AERONET time-based database: environment variable AERONET_TIMEBASED, else the chip location
+AERONET_DIR = os.environ.get('AERONET_TIMEBASED', '/umbc/rs/pi_zzbatmos/common/Data/AERONET/AOD20_timebased')
 AERONET_GLOB = '{yyyymm}/{year}_{month}_{day}_level*'
 
 
@@ -458,6 +459,8 @@ def average_settings(cfg, surface, args):
     opt.update(cfg['surfaces'][surface].get('average') or {})
     crit = load_criteria(cfg, args)
     opt['max_km'], opt['max_deg'] = crit['max_km'], crit['max_deg']
+    if os.environ.get('AERONET_SITE_LIST'):            # this server's site id list
+        opt['site_names'] = os.environ['AERONET_SITE_LIST']
     split = lambda x: [int(c) for c in x.split(',') if c != '']
     if getattr(args, 'qa', None) is not None:
         opt['qa_codes'] = split(args.qa) or None

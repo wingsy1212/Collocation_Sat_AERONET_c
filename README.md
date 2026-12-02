@@ -2,6 +2,7 @@
 
 Code: https://github.com/wingsy1212/Collocation_Sat_AERONET_c. The AERONET time-based database it
 reads is built and updated by https://github.com/wingsy1212/AERONET_timebased.
+Deploying on another server (data to copy, software, Claude Code materials): `docs/DEPLOYMENT.md`.
 
 One C program for every sensor. Variables are referenced **by name** (`group/variable`), so
 no netCDF variable IDs, no `get_varids`, and no hand-computed column numbers.
