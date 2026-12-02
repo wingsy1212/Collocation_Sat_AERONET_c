@@ -39,7 +39,17 @@ python run_collocation.py plan --sensor pace_oci_uaa --sample <granule.nc>
 python run_collocation.py run --sensor pace_oci_uaa --start 2025-150 --end 2025-160 \
     --out <dir> --workers 8
 ```
+How the run is organised: each granule is collocated into its own file,
+`<out>/granules/<surface>/<YYYYJJJ>/<granule>.data`. A granule with no match gets an empty file;
+a failed one gets `<granule>.err` instead. Rerunning the same command redoes only failed or
+missing granules (`--redo` redoes all of them), and `gather` recombines the files without
+collocating.
+
 Output per surface:
+- `monthly/<sensor>_<surface>_<YYYYMM>.data`: pixel level, one file per month. The first line is
+  a header with the column names, separated by spaces. The file holds every collocated cell of
+  the month, in granule time order, built from all per-granule files of that month in `<out>`,
+  so a month filled by several runs is complete. `--no-monthly` skips these files.
 - `<sensor>_<surface>_<start>_<end>.data`: one row per collocated cell, with `<sensor>_<surface>.header`
   and `.data.error`
 - `<...>.avg`: one row per site and granule (see "Average step"), with `.avg.header`, plus

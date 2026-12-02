@@ -20,6 +20,8 @@ Each granule is collocated into its own file, <out>/granules/<surface>/<YYYYJJJ>
 (empty if nothing matched; <granule>.err if it failed).  Rerunning the same command skips
 granules that are done, so only failed/missing ones run again (--redo forces all); `gather`
 recombines the per-granule files without collocating.
+Pixel-level data are also written per month with a header line:
+<out>/monthly/<sensor>_<surface>_<YYYYMM>.data (--no-monthly to skip).
 
 Output per surface: <out>/<sensor>_<surface>_<start>_<end>.data (one row per cell) with its
 .header (index<TAB>name), then the per-site/granule average .avg, .avg.header, .avg.std
@@ -310,6 +312,40 @@ def gather(cfg, surface, jobs, out, tag):
     return big, nrow, len(missing)
 
 
+def write_monthly(cfg, surface, jobs, out):
+    """Pixel-level monthly files <out>/monthly/<SENSOR>_<surface>_<YYYYMM>.data: a header line
+    (column names, space separated) and every collocated cell of that month in granule time
+    order.  Built from ALL per-granule files of the month in <out> (also those of earlier runs),
+    so a month filled by several runs is complete; only months touched by these jobs are
+    rewritten (temporary file + rename).  Returns [(path, rows)]."""
+    names = [l.rstrip('\n').split('\t')[1] for l in
+             open(os.path.join(out, f'{cfg["sensor"]}_{surface}.header')) if '\t' in l]
+    gdir = os.path.join(out, 'granules', surface)
+    mdir = os.path.join(out, 'monthly')
+    os.makedirs(mdir, exist_ok=True)
+    written = []
+    for ym in sorted({t.strftime('%Y%m') for _, _, t in jobs}):
+        files = []
+        for d in sorted(os.listdir(gdir)) if os.path.isdir(gdir) else []:
+            if len(d) == 7 and d.isdigit() and datetime.strptime(d, '%Y%j').strftime('%Y%m') == ym:
+                for f in os.listdir(os.path.join(gdir, d)):
+                    if f.endswith('.data'):
+                        name = f[:-len('.data')]
+                        files.append((granule_time(cfg, name), name, os.path.join(gdir, d, f)))
+        path = os.path.join(mdir, f'{cfg["sensor"]}_{surface}_{ym}.data')
+        nrow = 0
+        with open(path + '.tmp', 'w') as fo:
+            fo.write(' '.join(names) + '\n')
+            for _, _, f in sorted(files):
+                with open(f) as fi:
+                    rows = fi.read()
+                fo.write(rows)
+                nrow += rows.count('\n')
+        os.replace(path + '.tmp', path)
+        written.append((path, nrow))
+    return written
+
+
 def check_plan(plan_text, out, surface, cfg, redo):
     """Per-granule files are only combinable if they were made with the same plan."""
     path = os.path.join(out, f'{cfg["sensor"]}_{surface}.plan')
@@ -343,6 +379,9 @@ def cmd_run(args):
             status = list(pool.map(lambda j: collocate_one(plan, j[0], j[1], j[2], gap, args.out,
                                                            surface, args.redo), jobs))
         big, nrow, nmiss = gather(cfg, surface, jobs, args.out, tag)
+        if not args.no_monthly:
+            mon = write_monthly(cfg, surface, jobs, args.out)
+            print(f'{surface}: monthly pixel files ' + ', '.join(f'{os.path.basename(p)} ({n} rows)' for p, n in mon))
         print(f'{surface}: {status.count("done")} granules run, {status.count("skip")} already done, '
               f'{status.count("fail")} failed -> {big}: {nrow} rows (header {header})')
         if nmiss:
@@ -362,6 +401,9 @@ def cmd_gather(args):
     for surface in args.surface or list(cfg['surfaces']):
         header = os.path.join(args.out, f'{cfg["sensor"]}_{surface}.header')
         big, nrow, nmiss = gather(cfg, surface, jobs, args.out, tag)
+        if not args.no_monthly:
+            mon = write_monthly(cfg, surface, jobs, args.out)
+            print(f'{surface}: monthly pixel files ' + ', '.join(f'{os.path.basename(p)} ({n} rows)' for p, n in mon))
         print(f'{surface}: {len(jobs) - nmiss} of {len(jobs)} granules -> {big}: {nrow} rows'
               + (f'; {nmiss} failed or missing (see {big}.error)' if nmiss else ''))
         if not args.no_average:
@@ -443,6 +485,7 @@ def main():
     r.add_argument('--workers', type=int, default=4)
     r.add_argument('--no-average', action='store_true', help='skip the per-site average step')
     r.add_argument('--redo', action='store_true', help='recollocate granules that already have output')
+    r.add_argument('--no-monthly', action='store_true', help='do not write the monthly pixel-level files')
     add_average_options(r)
     r.set_defaults(func=cmd_run)
 
@@ -452,6 +495,7 @@ def main():
     g.add_argument('--aeronet-dir', default=AERONET_DIR)
     g.add_argument('--surface', nargs='*')
     g.add_argument('--no-average', action='store_true')
+    g.add_argument('--no-monthly', action='store_true')
     add_average_options(g)
     g.set_defaults(func=cmd_gather)
 
