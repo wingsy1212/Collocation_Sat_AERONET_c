@@ -68,8 +68,10 @@ For a chosen period, into its own output folder; the systematic products are nev
 | Collocation, polar orbiters (netCDF/HDF4, by-name YAML, per-granule, resume) | done |
 | Averaging in old layouts, validation and comparison tools | done |
 | Monthly pixel-level files with header | done |
-| Systematic collocation update (new granules + AERONET-changed days, merge into products, state) | **to do** |
-| Server configuration (data roots, sensors, output root, scheduler) separate from the sensor YAMLs | **to do** |
+| Systematic collocation update (new granules + AERONET-changed days, monthly pixel + yearly avg, state) | done (`systematic_update.py`, tested on chip Dec 2026) |
+| Criteria presets (`leo`, `geo`) in `config/criteria.yaml`; `--criteria` for research runs | done |
+| Server configuration (data roots, sensors, output root) separate from the sensor YAMLs | done (`servers/`; chip set up, windhoek/sips/triton templates with TODO paths) |
+| Deploy on windhoek, SIPS, Triton (paths, build of `collocate`, schedule) | **to do** |
 | Research AERONET input: level 1.5 / campaign / custom site files into a separate database | **to do** (tools exist; needs input options) |
 | Sensor configs: VIIRS SNPP/NOAA-20/21/22 (DB and DT), MODIS Terra, PACE on Triton | partly (VIIRS DB SNPP, MODIS Aqua, PACE) |
 | Portable build of `collocate` on each server (netCDF, HDF4) | to check per server |

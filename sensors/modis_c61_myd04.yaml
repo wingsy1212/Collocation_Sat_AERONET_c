@@ -13,11 +13,10 @@ files:
   time_regex: 'MYD04_L2\.A(\d{7}\.\d{4})\.'
   time_format: '%Y%j.%H%M'
 
-gap_minutes: 30
+criteria: leo            # default preset in config/criteria.yaml (time window, distance filter)
 max_deg: 0.30
 
 average:
-  max_km: 27.5
   circular: [SOL_AZM, SEN_AZM]
   mode: [L_S_FLAG, L_O_QA, Aerosol_Type_Land, Deep_Blue_Aerosol_Optical_Depth_550_Land_QA_Flag,
          Deep_Blue_Algorithm_Flag_Land, AOD_550_Dark_Target_Deep_Blue_Combined_QA_Flag,

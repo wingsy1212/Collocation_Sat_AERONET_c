@@ -1,0 +1,20 @@
+# Server config TEMPLATE: windhoek.  Fill in the paths marked TODO before the first run.
+# Scheduler: cron only (no SLURM) - see servers/cron.example
+server: windhoek
+workers: 16
+aeronet:                                    # AERONET_timebased database on this server
+  timebased: /PATH/TO/AERONET/AOD20_timebased                       # TODO
+  updates:   /PATH/TO/AERONET/AOD20_updates                         # TODO
+  site_list: /PATH/TO/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt   # TODO
+output_root: /PATH/TO/collocation_systematic                        # TODO
+products:
+  # MODIS (C6.1 MxD04): sensor YAML exists for Aqua (modis_c61_myd04); Terra needs modis_c61_mod04.yaml
+  MYD04_C61_leo:
+    sensor: modis_c61_myd04
+    criteria: leo
+    data_root: /PATH/TO/MYD04_L2          # TODO windhoek path; day_glob in the sensor YAML must match
+    start: 2002-07-04
+  # MOD04_C61_leo: {sensor: modis_c61_mod04, criteria: leo, data_root: /PATH/TO/MOD04_L2, start: 2000-02-24}
+  # GEO (ABI GOES-East/West, Himawari): collocation strategy still to develop; GEO products and
+  # LEO products compared with GEO use criteria: geo, e.g.
+  # MYD04_C61_geo: {sensor: modis_c61_myd04, criteria: geo, data_root: /PATH/TO/MYD04_L2, start: 2017-01-01}

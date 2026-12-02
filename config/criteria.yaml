@@ -1,0 +1,15 @@
+# Collocation criteria presets.
+#   time_window_minutes  AERONET records within +- this many minutes of the granule time are
+#                        averaged (passed to the C code)
+#   max_km               great-circle distance limit between a satellite cell and the AERONET site
+#                        in the per-site/granule average (0 = no limit, only the 0.3 deg box)
+# Permanent (systematic) products use `leo` for every low-earth-orbit sensor and `geo` for anything
+# compared with a geostationary sensor (ABI, Himawari, FCI): a LEO product used in a GEO comparison
+# is a separate product run with `geo`.  Edit the values here; add presets for products that need
+# other criteria (e.g. finer resolution).  Research runs: --criteria NAME, --gap N, --max-km X.
+leo:
+  time_window_minutes: 30
+  max_km: 27.5
+geo:
+  time_window_minutes: 15
+  max_km: 20.0

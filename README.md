@@ -106,6 +106,40 @@ Differences from `average_databasev6.pl`:
 
 `tests/check_average.py` runs the Perl script with the same filters. All columns agree, except where a group mixes fill and valid values.
 
+## Two modes: research and systematic
+**Research.** `run_collocation.py run` collocates a chosen period, with any AERONET input
+(`--aeronet-dir`) and satellite data (`--data-root`, `--day-glob`, e.g. a test version), into its
+own `--out`. It writes per-granule files, the combined `.data` and `.avg` for the period, and
+monthly pixel files.
+
+**Systematic (permanent products).** `systematic_update.py --server servers/<server>.yaml` keeps
+the products listed in the server config up to date after each AERONET update:
+- it collocates new granules, and recollocates the granules of every day whose AERONET file
+  changed (from the AERONET runs' `changes.csv`);
+- it then rebuilds only the touched `monthly/<SENSOR>_<surface>_<YYYYMM>.data` (pixel level,
+  with a header) and `yearly/<SENSOR>_<surface>_<YYYY>.avg` (per site/granule, old layout).
+
+`state.json` records the applied AERONET runs, the criteria and the months still to rebuild, so
+an interrupted run is completed by the next one. A lock prevents overlapping runs. `--dry-run`
+reports the work only. `--rebuild` starts a product again from nothing.
+
+**Criteria** (time window, distance filter) come from named presets in `config/criteria.yaml`:
+`leo` (27.5 km, ±30 min) is the default for low-earth-orbit products, and `geo` (20 km, ±15 min)
+is used for anything compared with a geostationary sensor. A product keeps its preset for its
+whole life; a GEO comparison of a LEO sensor is a separate product. Research runs choose
+`--criteria`, or override with `--gap` / `--max-km`.
+
+**Server configs** (`servers/*.yaml`) hold everything server-specific: the AERONET database
+location, the output root, and the products, each with its sensor YAML, preset, data root,
+first date and optional `day_glob`. `chip.yaml` is set up; `windhoek.yaml`, `sips.yaml` and
+`triton.yaml` are templates to fill in. Scheduling:
+- `jobs/systematic_update.slurm` for SLURM servers;
+- `servers/cron.example` for plain cron (windhoek), which runs the AERONET update and then the
+  systematic update.
+
+A granule uses the AERONET file of its own day, so AERONET records across midnight are not
+combined (the same as the old code).
+
 ## AERONET data pipeline
 The AERONET database (download, audit, daily time-based files) is its own package, kept in git:
 `../aeronet_timebased` (https://github.com/wingsy1212/AERONET_timebased, see its README). On chip the data are under

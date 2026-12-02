@@ -1,0 +1,20 @@
+# Server config: UMBC chip (development and testing).
+# Paths here are the only server-specific settings; sensor YAMLs (sensors/) hold the variables.
+server: chip
+workers: 48
+aeronet:                                    # AERONET_timebased database on this server
+  timebased: /umbc/rs/pi_zzbatmos/common/Data/AERONET/AOD20_timebased
+  updates:   /umbc/rs/pi_zzbatmos/common/Data/AERONET/AOD20_updates
+  site_list: /umbc/rs/pi_zzbatmos/common/Data/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt
+output_root: /umbc/rs/pi_zzbatmos/users/yshi2/Collocation_C_code/collocation_systematic
+
+# Permanent products: name -> sensor YAML, criteria preset (config/criteria.yaml), data root,
+# first date (and optional last date).  A LEO product compared with GEO data gets a second product
+# with criteria: geo.
+products:
+  MYD04_C61_leo:
+    sensor: modis_c61_myd04
+    criteria: leo
+    surfaces: [land, ocean]
+    data_root: /umbc/rs/pi_zzbatmos/common/Data/MYD04_L2
+    start: 2007-01-01

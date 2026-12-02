@@ -90,6 +90,28 @@ def open_granule(path):
     return netCDF4.Dataset(path)
 
 
+CRITERIA_FILE = os.path.join(HERE, 'config', 'criteria.yaml')
+
+
+def load_criteria(cfg, args):
+    """Criteria for a run: the preset (--criteria, else the sensor's `criteria`, else leo) from
+    config/criteria.yaml, then --gap / --max-km / --max-deg overrides.
+    Returns dict(name, gap, max_km, max_deg)."""
+    presets = yaml.safe_load(open(CRITERIA_FILE))
+    name = getattr(args, 'criteria', None) or cfg.get('criteria', 'leo')
+    if name not in presets:
+        raise ValueError(f'criteria preset "{name}" not in {CRITERIA_FILE} ({", ".join(presets)})')
+    c = dict(name=name, gap=presets[name]['time_window_minutes'],
+             max_km=presets[name].get('max_km') or None, max_deg=None)
+    if getattr(args, 'gap', None):
+        c['gap'], c['name'] = args.gap, name + '+custom'
+    if getattr(args, 'max_km', None) is not None:
+        c['max_km'], c['max_deg'], c['name'] = (args.max_km or None), None, c['name'].split('+')[0] + '+custom'
+    if getattr(args, 'max_deg', None) is not None:
+        c['max_deg'], c['max_km'], c['name'] = (args.max_deg or None), None, c['name'].split('+')[0] + '+custom'
+    return c
+
+
 def load_sensor(name):
     path = name if name.endswith('.yaml') else os.path.join(HERE, 'sensors', name + '.yaml')
     with open(path) as f:
@@ -346,10 +368,17 @@ def write_monthly(cfg, surface, jobs, out):
     return written
 
 
-def check_plan(plan_text, out, surface, cfg, redo):
-    """Per-granule files are only combinable if they were made with the same plan."""
+def check_plan(plan_text, out, surface, cfg, redo, gap):
+    """Per-granule files are only combinable if they were made with the same plan and time window."""
     path = os.path.join(out, f'{cfg["sensor"]}_{surface}.plan')
     gdir = os.path.join(out, 'granules', surface)
+    gfile = os.path.join(out, f'{cfg["sensor"]}_{surface}.time_window')
+    if os.path.isdir(gdir) and os.path.exists(gfile) and not redo and float(open(gfile).read()) != float(gap):
+        raise ValueError(f'{gdir} was collocated with +-{open(gfile).read().strip()} min, this run uses '
+                         f'+-{gap} min: use --redo (or a new --out)')
+    os.makedirs(out, exist_ok=True)
+    with open(gfile, 'w') as f:
+        f.write(f'{gap}\n')
     if os.path.exists(path) and os.path.isdir(gdir) and not redo:
         old = [l for l in open(path) if not l.startswith('#')]
         new = [l + '\n' for l in plan_text.splitlines() if not l.startswith('#')]
@@ -358,11 +387,23 @@ def check_plan(plan_text, out, surface, cfg, redo):
                              f'{gdir} have other columns: use --redo (or a new --out)')
 
 
+def apply_data_options(cfg, args):
+    """research runs: another satellite data location / layout (e.g. a test version)"""
+    if getattr(args, 'data_root', None):
+        cfg['files']['root'] = args.data_root
+    if getattr(args, 'day_glob', None):
+        cfg['files']['day_glob'] = args.day_glob
+    return cfg
+
+
 def cmd_run(args):
-    cfg = load_sensor(args.sensor)
+    cfg = apply_data_options(load_sensor(args.sensor), args)
     d0 = datetime.strptime(args.start, '%Y-%j')
     d1 = datetime.strptime(args.end, '%Y-%j')
-    gap = args.gap or cfg.get('gap_minutes', 30)
+    crit = load_criteria(cfg, args)
+    gap = crit['gap']
+    print(f'criteria {crit["name"]}: +-{gap} min, '
+          + (f'{crit["max_km"]} km' if crit['max_km'] else f'{crit["max_deg"]} deg' if crit['max_deg'] else 'no distance limit'))
     surfaces = args.surface or list(cfg['surfaces'])
     jobs, no_aeronet = find_jobs(cfg, args, d0, d1)
     for m in no_aeronet:
@@ -373,7 +414,7 @@ def cmd_run(args):
 
     tag = f'{d0:%Y%j}_{d1:%Y%j}'
     for surface in surfaces:
-        check_plan(build_plan(cfg, surface, jobs[0][0]), args.out, surface, cfg, args.redo)
+        check_plan(build_plan(cfg, surface, jobs[0][0]), args.out, surface, cfg, args.redo, gap)
         plan, header = write_plan(cfg, surface, jobs[0][0], args.out)
         with ThreadPoolExecutor(args.workers) as pool:
             status = list(pool.map(lambda j: collocate_one(plan, j[0], j[1], j[2], gap, args.out,
@@ -393,7 +434,7 @@ def cmd_run(args):
 
 def cmd_gather(args):
     """Rebuild the big .data (and .avg) from the per-granule files without collocating."""
-    cfg = load_sensor(args.sensor)
+    cfg = apply_data_options(load_sensor(args.sensor), args)
     d0 = datetime.strptime(args.start, '%Y-%j')
     d1 = datetime.strptime(args.end, '%Y-%j')
     jobs, _ = find_jobs(cfg, args, d0, d1)
@@ -411,18 +452,17 @@ def cmd_gather(args):
 
 
 def average_settings(cfg, surface, args):
-    """Average options: sensor-level `average`, then the surface's `average`, then the CLI."""
+    """Average options: sensor-level `average`, then the surface's `average`, then the criteria
+    preset's distance filter, then the CLI."""
     opt = dict(cfg.get('average') or {})
     opt.update(cfg['surfaces'][surface].get('average') or {})
+    crit = load_criteria(cfg, args)
+    opt['max_km'], opt['max_deg'] = crit['max_km'], crit['max_deg']
     split = lambda x: [int(c) for c in x.split(',') if c != '']
     if getattr(args, 'qa', None) is not None:
         opt['qa_codes'] = split(args.qa) or None
     if getattr(args, 'ls', None) is not None:
         opt['ls_codes'] = split(args.ls) or None
-    if getattr(args, 'max_km', None) is not None:
-        opt['max_km'], opt['max_deg'] = (args.max_km or None), None
-    if getattr(args, 'max_deg', None) is not None:
-        opt['max_deg'], opt['max_km'] = (args.max_deg or None), None
     if opt.get('max_km') and opt.get('max_deg'):
         raise ValueError('average: give max_km or max_deg, not both')
     return {k: opt.get(k) for k in ('qa_codes', 'ls_codes', 'max_km', 'max_deg', 'site_names', 'layout')} | \
@@ -454,7 +494,9 @@ def cmd_plan(args):
 
 
 def add_average_options(p):
-    g = p.add_argument_group('average filters (override the sensor YAML)')
+    p.add_argument('--criteria', help='criteria preset in config/criteria.yaml (default: the sensor\'s, '
+                                      'else leo): time window and distance filter')
+    g = p.add_argument_group('average filters (override the sensor YAML / criteria preset)')
     g.add_argument('--qa', help='L_O_QA values to keep, e.g. 0,1,2 ("" = no QA filter)')
     g.add_argument('--ls', help='L_S_FLAG values to keep ("" = no filter)')
     g.add_argument('--max-km', type=float, help='max cell-site distance in km (0 = none)')
@@ -481,11 +523,13 @@ def main():
                         f'(default {AERONET_DIR})')
     r.add_argument('--out', required=True)
     r.add_argument('--surface', nargs='*', help='default: all surfaces in the config')
-    r.add_argument('--gap', type=int, help='time window in minutes (default from config)')
+    r.add_argument('--gap', type=int, help='time window in minutes (overrides the criteria preset)')
     r.add_argument('--workers', type=int, default=4)
     r.add_argument('--no-average', action='store_true', help='skip the per-site average step')
     r.add_argument('--redo', action='store_true', help='recollocate granules that already have output')
     r.add_argument('--no-monthly', action='store_true', help='do not write the monthly pixel-level files')
+    r.add_argument('--data-root', help='satellite data root (default: the sensor YAML), e.g. a test version')
+    r.add_argument('--day-glob', help='file pattern for one day under the data root (default: the sensor YAML)')
     add_average_options(r)
     r.set_defaults(func=cmd_run)
 
@@ -496,6 +540,8 @@ def main():
     g.add_argument('--surface', nargs='*')
     g.add_argument('--no-average', action='store_true')
     g.add_argument('--no-monthly', action='store_true')
+    g.add_argument('--data-root')
+    g.add_argument('--day-glob')
     add_average_options(g)
     g.set_defaults(func=cmd_gather)
 

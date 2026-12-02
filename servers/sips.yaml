@@ -1,0 +1,19 @@
+# Server config TEMPLATE: sips.  Fill in the paths marked TODO before the first run.
+# Scheduler: SLURM + cron - see jobs/systematic_update.slurm
+server: sips
+workers: 16
+aeronet:                                    # AERONET_timebased database on this server
+  timebased: /PATH/TO/AERONET/AOD20_timebased                       # TODO
+  updates:   /PATH/TO/AERONET/AOD20_updates                         # TODO
+  site_list: /PATH/TO/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt   # TODO
+output_root: /PATH/TO/collocation_systematic                        # TODO
+products:
+  # VIIRS DB (sensor YAML exists for SNPP: viirs_db_snpp); DT and NOAA-20/21 YAMLs to create
+  AERDB_VIIRS_SNPP_leo:
+    sensor: viirs_db_snpp
+    criteria: leo
+    data_root: /PATH/TO/AERDB_L2_VIIRS_SNPP   # TODO SIPS path
+    start: 2012-03-01
+  # AERDB_VIIRS_NOAA20_leo: {sensor: viirs_db_noaa20, criteria: leo, data_root: ..., start: 2018-02-01}
+  # AERDB_VIIRS_NOAA21_leo: {sensor: viirs_db_noaa21, criteria: leo, data_root: ..., start: 2023-03-01}
+  # AERDT_VIIRS_SNPP_leo / _NOAA20_ / _NOAA21_: Dark Target sensor YAMLs to create

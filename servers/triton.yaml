@@ -1,0 +1,15 @@
+# Server config TEMPLATE: triton.  Fill in the paths marked TODO before the first run.
+# Scheduler: SLURM + cron - see jobs/systematic_update.slurm
+server: triton
+workers: 16
+aeronet:                                    # AERONET_timebased database on this server
+  timebased: /PATH/TO/AERONET/AOD20_timebased                       # TODO
+  updates:   /PATH/TO/AERONET/AOD20_updates                         # TODO
+  site_list: /PATH/TO/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt   # TODO
+output_root: /PATH/TO/collocation_systematic                        # TODO
+products:
+  PACE_OCI_UAA_leo:
+    sensor: pace_oci_uaa
+    criteria: leo
+    data_root: /PATH/TO/PACE_OCI_UAA         # TODO Triton path; day_glob in the sensor YAML must match
+    start: 2024-03-05

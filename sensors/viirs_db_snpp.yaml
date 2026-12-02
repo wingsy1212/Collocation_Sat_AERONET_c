@@ -10,12 +10,11 @@ files:
   time_regex: 'AERDB_L2_VIIRS_SNPP\.A(\d{7}\.\d{4})\.'
   time_format: '%Y%j.%H%M'
 
-gap_minutes: 15
+criteria: leo            # default preset in config/criteria.yaml (time window, distance filter)
 max_deg: 0.30
 
 # Average step (average.py); qa_codes per surface below.  MODIS/VIIRS QA: 3 = best.
 average:
-  max_km: 27.5
   circular: [RELATIVE_AZM]
   mode: [L_O_QA, Algorithm_Flag_Land, Algorithm_Flag_Ocean, Aerosol_Type_Land, Aerosol_Type_Ocean]
   site_names: /umbc/rs/pi_zzbatmos/common/Data/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt

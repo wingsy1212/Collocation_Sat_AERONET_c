@@ -1,0 +1,5 @@
+# Monthly systematic update with plain cron (crontab -e), e.g. on windhoek (no SLURM).
+# 02:00 on the 1st: AERONET database update, then the collocation products (only if the AERONET
+# run did not stop with an error: exit 0 = ok, 1 = some sites failed and are retried next month).
+# Use full paths; cron does not load the shell environment.
+0 2 1 * * cd /PATH/TO/aeronet_timebased && /usr/bin/python3 aeronet_update.py --base /PATH/TO/AERONET --workers 8 >> /PATH/TO/AERONET/aeronet_update.log 2>&1; [ $? -le 1 ] && cd /PATH/TO/collocation && /usr/bin/python3 systematic_update.py --server servers/windhoek.yaml >> /PATH/TO/collocation_systematic/systematic_update.log 2>&1

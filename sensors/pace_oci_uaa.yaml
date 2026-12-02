@@ -15,13 +15,12 @@ files:
   time_regex: 'Pace_L2_Merged_(\d{7}\.\d{4})\.nc$'
   time_format: '%Y%j.%H%M'
 
-gap_minutes: 30          # +/- window around the granule time (30 LEO, 15 GEO)
+criteria: leo            # default preset in config/criteria.yaml (time window, distance filter)
 max_deg: 0.30            # lat/lon box half width in the C code
 
 # Average step (average.py): per site and granule, over the cells that pass the filters.
 # qa_codes / ls_codes are set per surface below.  CLI options of run_collocation.py override.
 average:
-  max_km: 27.5             # cell-site distance (old help_perl.pro default 27500 m)
   circular: [SOL_AZM, SEN_AZM]                   # averaged as angles
   mode: [ALG_FLAG, L_O_QA, SSA_QA, L_S_FLAG]     # flags: most frequent value
   site_names: /umbc/rs/pi_zzbatmos/common/Data/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt
