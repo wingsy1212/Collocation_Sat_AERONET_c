@@ -5,12 +5,30 @@ deployed on each processing server, keeps an AERONET level 2.0 time-based databa
 satellite collocations up to date automatically. The same code also runs one-off research
 collocations.
 
-| server | satellites | status |
-|---|---|---|
-| windhoek | MODIS Terra/Aqua (MxD04, C6.1 and later); ABI (geostationary, new collocation strategy, later) | MODIS tested on chip |
-| Wisconsin SIPS | VIIRS SNPP, NOAA-20, NOAA-21, NOAA-22, ... | VIIRS DB SNPP tested on chip |
-| Triton | PACE OCI (UAA) | tested on chip |
-| chip (UMBC) | development and testing | AERONET database live, monthly update running |
+| server | satellites | scheduler | status |
+|---|---|---|---|
+| windhoek | MODIS Terra and Aqua; ABI on GOES-16/17/18/19 (18 and 19 replace 16 and 17: really GOES-East and GOES-West); Himawari 18/19 (19 replaces 18) | **cron only (no SLURM)** | MODIS Aqua tested on chip; GEO strategy to develop |
+| Wisconsin SIPS | VIIRS DT and DB: SNPP, NOAA-20, NOAA-21 (NOAA-22 later) | SLURM + cron | VIIRS DB SNPP tested on chip |
+| Triton | PACE OCI (UAA) | SLURM + cron | tested on chip |
+| chip (UMBC) | development and testing | SLURM | AERONET database live, monthly update running |
+
+## Standards for the permanent (systematic) products
+**Periods:** `.avg` site/granule averages are written **one file per year** per sensor per
+surface. Pixel-level files are written **one file per month**, with a header line.
+
+**Collocation criteria** are inputs: the time window goes to the C code and the distance filter
+to the averaging step. They are kept as named, editable presets:
+
+| preset | distance filter | time window | used for |
+|---|---|---|---|
+| `leo` | 27.5 km | ±30 min | default for every low-earth-orbit sensor (MODIS, PACE, VIIRS, others) |
+| `geo` | 20 km | ±20 min | any comparison with a geostationary sensor (ABI, Himawari, FCI), including GEO vs LEO |
+
+- A GEO product has only the `geo` setting.
+- A LEO product used in a GEO comparison needs a **separate run** with `geo`, written as its own
+  product. A LEO run always states which preset it uses.
+- The presets must stay editable. Finer-resolution products will later need their own spatial
+  and temporal criteria, so a product names its preset, and research runs can override any value.
 
 ## Two modes
 
