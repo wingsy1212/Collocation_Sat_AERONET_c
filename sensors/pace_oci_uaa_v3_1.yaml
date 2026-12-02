@@ -1,0 +1,65 @@
+# PACE OCI UAA OPERATIONAL product, version 3.1 (OB.DAAC short name PACE_OCI_L2_AER_UAA, oci_ua_aer v1.2.3)
+# PACE_OCI.YYYYMMDDTHHMMSS.L2.AER_UAA.V3_1.nc, 7x7 cells (244 x 181).  Same as pace_oci_uaa.yaml except:
+#   - no Aerosol_Retrieval_Algorithm_Flag, no DT/DB_Land_Surface_Reflectance, no VIS_* variables
+#     (so no ALG_FLAG column and no land-only columns);
+#   - file names and the default root (triton download area, YYYY/MM/DD/ sub-folders).
+# Used as the baseline for research comparisons with new UAA versions.
+
+sensor: PACE_OCI_UAA_V3_1
+
+files:
+  root: /mnt/mfs/yshi1/PACE_OCI_L2_AER_UAA_V3.1
+  # glob for one day, relative to root; {year} {month} {day} {jday} are filled in
+  day_glob: "{year}/{month}/{day}/PACE_OCI.{year}{month}{day}T*.L2.AER_UAA.V3_1.nc"
+  # granule time from the file name (regex group 1, parsed with time_format)
+  time_regex: 'PACE_OCI\.(\d{8}T\d{6})\.L2\.AER_UAA'
+  time_format: '%Y%m%dT%H%M%S'
+
+criteria: leo            # default preset in config/criteria.yaml (time window, distance filter)
+max_deg: 0.30            # lat/lon box half width in the C code
+
+# Average step (average.py): per site and granule, over the cells that pass the filters.
+# qa_codes / ls_codes are set per surface below.  CLI options of run_collocation.py override.
+average:
+  circular: [SOL_AZM, SEN_AZM]                   # averaged as angles
+  mode: [L_O_QA, SSA_QA, L_S_FLAG]     # flags: most frequent value
+  site_names: /mnt/mfs/yshi1/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt
+
+lat: geolocation_data/latitude
+lon: geolocation_data/longitude
+
+# Variables written for every surface, in this order
+vars: &pace_vars
+  - {path: geolocation_data/solar_zenith_angle,    name: SOL_ZEN}
+  - {path: geolocation_data/solar_azimuth_angle,   name: SOL_AZM}
+  - {path: geolocation_data/sensor_zenith_angle,   name: SEN_ZEN}
+  - {path: geolocation_data/sensor_azimuth_angle,  name: SEN_AZM}
+  - {path: geophysical_data/Aerosol_Optical_Depth, name: AOD}             # 9 bands 354..2200
+  - {path: geophysical_data/Optical_Depth_Ratio_Small_Ocean_used, name: FMF_Ocean}
+  - {path: geophysical_data/AAOD,                  name: AAOD}            # 3 bands
+  - {path: geophysical_data/DT_AerosolSingleScattAlbedo,  name: dtssa}   # 354, 388, 550
+  - {path: geophysical_data/NUV_AerosolSingleScattAlbedo, name: uvssa}   # 354..670
+  - {path: geophysical_data/NUV_AerosolIndex,      name: UVAI}
+  - {path: geophysical_data/Mean_Gas_Corrected_Reflectance, name: Refl}   # 480..2200, gas corrected
+  - {path: geophysical_data/Mean_Reflectance,      name: Refl_UV}         # 354, 388, not gas corrected
+  - {path: geophysical_data/Aerosol_Cld_Fraction_Land_Ocean, name: Cld_Frac}
+  - {path: geophysical_data/Quality_flag_Aerosol_Optical_Depth, name: L_O_QA}  # name used by average_databasev6.pl
+  - {path: geophysical_data/Quality_flag_SingleScattAlbedo,     name: SSA_QA}
+  - {path: geophysical_data/Land_Sea_Flag,         name: L_S_FLAG}        # name used by average_databasev6.pl
+
+surfaces:
+  ocean:
+    surface: {path: geophysical_data/Land_Sea_Flag, value: 0}   # only ocean cells
+    ref: {path: geophysical_data/Aerosol_Optical_Depth, wavelength: 550}
+    valid_min: 0          # old oceanv10 check: AOD550 >= 0
+    count: site           # last column: collocated ocean cells around the same site
+    vars: *pace_vars
+    # PACE QA is flipped relative to MODIS/VIIRS: over ocean the good values are QA < 3
+    average: {qa_codes: [0, 1, 2], ls_codes: [0]}
+  land:
+    surface: {path: geophysical_data/Land_Sea_Flag, value: 1}
+    ref: {path: geophysical_data/Aerosol_Optical_Depth, wavelength: 550}
+    valid_min: -3         # old landv10 check: any retrieved value (fill is -9999)
+    count: site
+    vars: *pace_vars
+    average: {qa_codes: [0], ls_codes: [1]}   # land QA is always 0 in this product

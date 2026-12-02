@@ -17,7 +17,7 @@ for ADIR in $AER tests/aeronet_synthetic tests/aeronet_synthetic_split; do
     OUT=tests/out_$(basename $ADIR)
     echo "== AERONET from $ADIR"
     python3 run_collocation.py run --sensor pace_oci_uaa --start 2025-155 --end 2025-155 \
-        --aeronet-dir $ADIR --out $OUT
+        --aeronet-dir $ADIR --out $OUT --data-root "$(dirname $G)" --day-glob "$(basename $G)"
     for s in ocean land; do
         python3 tests/check_output.py $OUT/PACE_OCI_UAA_$s.plan $OUT/PACE_OCI_UAA_$s.header $G \
             $ADIR/202506/2025_06_04_level2.0 155.576389 30 $OUT/PACE_OCI_UAA_${s}_2025155_2025155.data

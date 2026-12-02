@@ -1,15 +1,17 @@
-# Server config TEMPLATE: triton.  Fill in the paths marked TODO before the first run.
-# Scheduler: SLURM + cron - see jobs/systematic_update.slurm
+# Server config: triton (PACE OCI).  Paths here are the only server-specific settings;
+# sensor YAMLs (sensors/) hold the variables.  Data lives on /mnt/mfs/yshi1 (not home).
+# Scheduler: SLURM (partition research) - see jobs/systematic_update_triton.slurm
 server: triton
 workers: 16
-aeronet:                                    # AERONET_timebased database on this server
-  timebased: /PATH/TO/AERONET/AOD20_timebased                       # TODO
-  updates:   /PATH/TO/AERONET/AOD20_updates                         # TODO
-  site_list: /PATH/TO/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt   # TODO
-output_root: /PATH/TO/collocation_systematic                        # TODO
+aeronet:                                    # AERONET_timebased database (aeronet_update.py --base /mnt/mfs/yshi1/AERONET)
+  timebased: /mnt/mfs/yshi1/AERONET/AOD20_timebased
+  updates:   /mnt/mfs/yshi1/AERONET/AOD20_updates
+  site_list: /mnt/mfs/yshi1/AERONET/AERONET_siteid_list/aeronet_site_name_id_current.txt
+output_root: /mnt/mfs/yshi1/collocation/systematic
+
 products:
   PACE_OCI_UAA_leo:
     sensor: pace_oci_uaa
     criteria: leo
-    data_root: /PATH/TO/PACE_OCI_UAA         # TODO Triton path; day_glob in the sensor YAML must match
+    data_root: /PATH/TO/PACE_OCI_UAA         # TODO: triton PACE L2 archive; day_glob in the sensor YAML must match
     start: 2024-03-05

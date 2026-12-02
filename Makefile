@@ -4,6 +4,8 @@
 #   module load HDF/4.2.16-2-GCCcore-13.2.0           (optional: HDF4 granules, e.g. MODIS C6.1)
 #   make clean; make
 # HDF4 support is compiled in when the HDF module is loaded ($EBROOTHDF set).
+# On triton: source servers/triton.env (conda env colloc gives gcc + nc-config), then make,
+#   e.g. srun -p research -c2 --mem=4G -t 00:10:00 bash -c 'source servers/triton.env && make clean && make'
 
 CC      ?= gcc
 CFLAGS  ?= -O2 -Wall

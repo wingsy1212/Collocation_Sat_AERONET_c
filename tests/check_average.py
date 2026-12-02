@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 import average as avg                                      # noqa: E402
 import run_collocation as rc                               # noqa: E402
 
-PERL = os.path.join(HERE, '..', 'average_process', 'average_databasev6.pl')
+PERL = os.environ.get('AVERAGE_PERL', os.path.join(HERE, '..', 'average_process', 'average_databasev6.pl'))
 sensor, surface, data, header, avg_file = sys.argv[1:6]
 cfg = rc.load_sensor(sensor)
 opt = rc.average_settings(cfg, surface, None)
