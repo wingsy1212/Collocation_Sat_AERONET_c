@@ -19,8 +19,8 @@ public key (`~/.ssh/id_*.pub`) at github.com > Settings > SSH and GPG keys, then
 |---|---|---|---|
 | **AERONET site id list** (ids must stay the same on every server) | `/umbc/rs/pi_zzbatmos/common/Data/AERONET/AERONET_siteid_list/` | 0.2 MB | **required**: copy the whole folder, including `archive/` (it holds the original IDL list that old collocation files use) |
 | **AERONET site archive** (level 2.0 all-points per site) | `/umbc/rs/pi_zzbatmos/common/Data/AERONET/AOD20_site_archive/` | 60 GB | **required**, unless you re-download everything (slow, see 4) |
-| AERONET daily time-based files | `.../AERONET/AOD20_timebased/` | 20 GB | optional: rebuilt from the archive in about 20 minutes (48 cores) |
-| AERONET staging (per site and year) | `.../AERONET/AOD20_timebased_staging/` | 20 GB | optional: rebuilt with the daily files |
+| AERONET daily time-based files | `.../AERONET/AOD20_timebased/` | 20 GB | optional: rebuilt from the archive in about 20 minutes (48 cores). **Copy it together with staging, or copy neither** |
+| AERONET staging (per site and year) | `.../AERONET/AOD20_timebased_staging/` | 20 GB | **required if the daily files are copied**: the daily files' `.built_runs` makes the next update incremental, and an incremental build re-assembles each changed day from every site's staging file. (Since Dec 2026 `aeronet_update.py` does a full build when staging is missing.) Without the daily files, staging is rebuilt with them |
 | AERONET download history | `.../AERONET/AOD20_updates/` | 21 GB | not needed (raw downloads and logs of chip's runs) |
 | AERONET archive audits | `.../AERONET/AOD20_checks/` | 0.6 MB | not needed |
 | AERONET all-points snapshot (2026-09-19) | `.../AERONET/AERONET_all_sites_all_points_AOD/` | 58 GB | not needed if the site archive is copied |
